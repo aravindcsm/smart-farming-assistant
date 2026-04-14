@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agricultural Recommendation System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e7145 0%, #2d9d5f 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e7145 0%, #2d9d5f 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .steps-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .steps-indicator::before {
+            content: '';
+            position: absolute;
+            top: 25px;
+            left: 10%;
+            right: 10%;
+            height: 3px;
+            background: #e0e0e0;
+            z-index: 0;
+        }
+
+        .steps-indicator::after {
+            content: '';
+            position: absolute;
+            top: 25px;
+            left: 10%;
+            height: 3px;
+            background: #2d9d5f;
+            width: 0%;
+            transition: width 0.3s ease;
+            z-index: 1;
+        }
+
+        .steps-indicator.step-2::after {
+            width: 50%;
+        }
+
+        .steps-indicator.step-3::after {
+            width: 100%;
+        }
+
+        .step {
+            flex: 1;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .step-circle {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 10px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .step.active .step-circle {
+            background: #2d9d5f;
+            color: white;
+            border-color: #2d9d5f;
+            transform: scale(1.1);
+        }
+
+        .step.completed .step-circle {
+            background: #2d9d5f;
+            color: white;
+            border-color: #2d9d5f;
+        }
+
+        .step-label {
+            font-weight: 600;
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .step.active .step-label {
+            color: #2d9d5f;
+            font-weight: 700;
+        }
+
+        .forms-container {
+            display: none;
+        }
+
+        .forms-container.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #2d9d5f;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-section {
+            display: none;
+        }
+
+        .form-section.active {
+            display: block;
+        }
+
+        .form-section h2 {
+            margin-bottom: 25px;
+            color: #1e7145;
+            font-size: 1.5em;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px 30px;
+            font-size: 1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1e7145 0%, #2d9d5f 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(45, 157, 95, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+            border: 2px solid #e0e0e0;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            border: 2px solid #2d9d5f;
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 25px;
+            text-align: center;
+        }
+
+        .result-card h3 {
+            color: #1e7145;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .result-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #2d9d5f;
+            margin: 15px 0;
+        }
+
+        .result-source {
+            font-size: 0.9em;
+            color: #666;
+            font-style: italic;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #2d9d5f;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .error-message.active {
+            display: block;
+        }
+
+        .info-box {
+            background: #f5f5f5;
+            border-left: 4px solid #2d9d5f;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.95em;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌾 Smart Farming Assistant</h1>
+            <p>Smart Crop, Fertilizer & Yield Prediction</p>
+        </div>
+
+        <div class="content">
+            <!-- Steps Indicator -->
+            <div class="steps-indicator" id="stepsIndicator">
+                <div class="step active" data-step="1">
+                    <div class="step-circle">1</div>
+                    <div class="step-label">Crop Recommendation</div>
+                </div>
+                <div class="step" data-step="2">
+                    <div class="step-circle">2</div>
+                    <div class="step-label">Fertilizer Plan</div>
+                </div>
+                <div class="step" data-step="3">
+                    <div class="step-circle">3</div>
+                    <div class="step-label">Yield Prediction</div>
+                </div>
+            </div>
+
+            <!-- Step 1: Crop Recommendation -->
+            <div class="forms-container active" id="step1">
+                <div class="form-section active">
+                    <h2>Step 1: Crop Recommendation</h2>
+                    <div class="info-box">
+                        Enter your soil conditions and environmental factors to find the best crop for your field.
+                    </div>
+                    <form id="cropForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Nitrogen (N) - mg/kg</label>
+                                <input type="number" id="n1" step="1" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Phosphorus (P) - mg/kg</label>
+                                <input type="number" id="p1" step="1" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Potassium (K) - mg/kg</label>
+                                <input type="number" id="k1" step="1" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Temperature (°C)</label>
+                                <input type="number" id="temp1" step="0.1" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Humidity (%)</label>
+                                <input type="number" id="humidity1" step="0.1" min="0" max="100" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Soil pH</label>
+                                <input type="number" id="ph1" step="0.1" min="0" max="14" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Rainfall (mm)</label>
+                            <input type="number" id="rainfall1" step="0.1" required>
+                        </div>
+                        <div class="button-group">
+                            <button type="submit" class="btn btn-primary">Predict Crop 🎯</button>
+                        </div>
+                    </form>
+                    <div class="loading" id="loading1">
+                        <div class="spinner"></div>
+                        <p>Analyzing soil conditions...</p>
+                    </div>
+                    <div id="cropResult"></div>
+                    <div class="error-message" id="error1"></div>
+                </div>
+            </div>
+
+            <!-- Step 2: Fertilizer Recommendation -->
+            <div class="forms-container" id="step2">
+                <div class="form-section active">
+                    <h2>Step 2: Fertilizer Recommendation</h2>
+                    <div class="info-box">
+                        Based on the recommended crop and soil nutrients, here's the optimal fertilizer plan.
+                    </div>
+                    <form id="fertilizerForm">
+                        <div class="form-group">
+                            <label>Recommended Crop</label>
+                            <input type="text" id="selectedCrop" readonly style="background: #f5f5f5;">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Nitrogen (N) - mg/kg</label>
+                                <input type="number" id="n2" step="1" readonly style="background: #f5f5f5;">
+                            </div>
+                            <div class="form-group">
+                                <label>Phosphorus (P) - mg/kg</label>
+                                <input type="number" id="p2" step="1" readonly style="background: #f5f5f5;">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Potassium (K) - mg/kg</label>
+                            <input type="number" id="k2" step="1" readonly style="background: #f5f5f5;">
+                        </div>
+                        <div class="form-group">
+                            <label>Temperature (°C)</label>
+                            <input type="number" id="temp2" step="0.1" readonly style="background: #f5f5f5;">
+                        </div>
+                        <div class="form-group">
+                            <label>Humidity (%)</label>
+                            <input type="number" id="humidity2" step="0.1" readonly style="background: #f5f5f5;">
+                        </div>
+                        <div class="form-group">
+                            <label>Moisture (%)</label>
+                            <input type="number" id="moisture" step="0.1" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Soil Type</label>
+                            <select id="soil_type" required>
+                                <option value="">Select Soil Type</option>
+                                <option value="Sandy">Sandy</option>
+                                <option value="Loamy">Loamy</option>
+                                <option value="Black">Black</option>
+                                <option value="Red">Red</option>
+                                <option value="Clayey">Clayey</option>
+                            </select>
+                        </div>
+                        <div class="button-group">
+                            <button type="button" class="btn btn-secondary" onclick="previousStep()">← Back</button>
+                            <button type="submit" class="btn btn-primary">Get Fertilizer Plan 🌱</button>
+                        </div>
+                    </form>
+                    <div class="loading" id="loading2">
+                        <div class="spinner"></div>
+                        <p>Generating fertilizer plan...</p>
+                    </div>
+                    <div id="fertilizerResult"></div>
+                    <div class="error-message" id="error2"></div>
+                </div>
+            </div>
+
+            <!-- Step 3: Yield Prediction -->
+            <div class="forms-container" id="step3">
+                <div class="form-section active">
+                    <h2>Step 3: Yield Prediction</h2>
+                    <div class="info-box">
+                        Based on all conditions and the fertilizer plan, predict the expected yield.
+                    </div>
+                    <form id="yieldForm">
+                        <div class="form-group">
+                            <label>Crop</label>
+                            <input type="text" id="selectedCrop3" readonly style="background: #f5f5f5;">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Temperature (°C)</label>
+                                <input type="number" id="temp3" step="0.1" readonly style="background: #f5f5f5;">
+                            </div>
+                            <div class="form-group">
+                                <label>Humidity (%)</label>
+                                <input type="number" id="humidity3" step="0.1" readonly style="background: #f5f5f5;">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Rainfall (mm)</label>
+                                <input type="number" id="rainfall3" step="0.1" readonly style="background: #f5f5f5;">
+                            </div>
+                            <div class="form-group">
+                                <label>Soil pH</label>
+                                <input type="number" id="ph3" step="0.1" readonly style="background: #f5f5f5;">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Nitrogen (N) - mg/kg</label>
+                                <input type="number" id="n3" step="1" readonly style="background: #f5f5f5;">
+                            </div>
+                            <div class="form-group">
+                                <label>Phosphorus (P) - mg/kg</label>
+                                <input type="number" id="p3" step="1" readonly style="background: #f5f5f5;">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Potassium (K) - mg/kg</label>
+                            <input type="number" id="k3" step="1" readonly style="background: #f5f5f5;">
+                        </div>
+                        <div class="form-group">
+                            <label>Crop Year</label>
+                            <input type="number" id="crop_year" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Season</label>
+                            <select id="season" required>
+                                <option value="">Select Season</option>
+                                <option value="Kharif">Kharif</option>
+                                <option value="Whole Year">Whole Year</option>
+                                <option value="Autumn">Autumn</option>
+                                <option value="Rabi">Rabi</option>
+                                <option value="Summer">Summer</option>
+                                <option value="Winter">Winter</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>State</label>
+                            <input type="text" id="state" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Area (hectares)</label>
+                            <input type="number" step="any" id="area" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Pesticide (kg)</label>
+                            <input type="number" step="any" id="pesticide" required>
+                        </div>
+                        <div class="button-group">
+                            <button type="button" class="btn btn-secondary" onclick="previousStep()">← Back</button>
+                            <button type="submit" class="btn btn-primary">Predict Yield 📊</button>
+                            <button type="button" class="btn btn-secondary" onclick="resetAll()">Start Over</button>
+                        </div>
+                    </form>
+                    <div class="loading" id="loading3">
+                        <div class="spinner"></div>
+                        <p>Calculating yield prediction...</p>
+                    </div>
+                    <div id="yieldResult"></div>
+                    <div class="error-message" id="error3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        let formData = {
+            N: 0, P: 0, K: 0,
+            temperature: 0, humidity: 0, ph: 0, rainfall: 0,
+            crop: '', moisture: 50
+        };
+
+        function updateSteps() {
+            const indicator = document.getElementById('stepsIndicator');
+            indicator.className = `steps-indicator step-${currentStep}`;
+            
+            document.querySelectorAll('.step').forEach((step, index) => {
+                const stepNum = index + 1;
+                step.classList.remove('active', 'completed');
+                if (stepNum === currentStep) {
+                    step.classList.add('active');
+                } else if (stepNum < currentStep) {
+                    step.classList.add('completed');
+                }
+            });
+
+            document.querySelectorAll('.forms-container').forEach((container, index) => {
+                container.classList.toggle('active', index + 1 === currentStep);
+            });
+        }
+
+        function previousStep() {
+            if (currentStep > 1) {
+                currentStep--;
+                updateSteps();
+            }
+        }
+
+        function resetAll() {
+            currentStep = 1;
+            formData = { N: 0, P: 0, K: 0, temperature: 0, humidity: 0, ph: 0, rainfall: 0, crop: '', moisture: 50 };
+            document.getElementById('cropForm').reset();
+            document.getElementById('fertilizerForm').reset();
+            document.getElementById('yieldForm').reset();
+            document.querySelectorAll('.error-message').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('#cropResult, #fertilizerResult, #yieldResult').forEach(el => el.innerHTML = '');
+            updateSteps();
+        }
+
+        // Step 1: Crop Prediction
+        document.getElementById('cropForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            formData.N = parseFloat(document.getElementById('n1').value);
+            formData.P = parseFloat(document.getElementById('p1').value);
+            formData.K = parseFloat(document.getElementById('k1').value);
+            formData.temperature = parseFloat(document.getElementById('temp1').value);
+            formData.humidity = parseFloat(document.getElementById('humidity1').value);
+            formData.ph = parseFloat(document.getElementById('ph1').value);
+            formData.rainfall = parseFloat(document.getElementById('rainfall1').value);
+            
+            await predictCrop(formData);
+        });
+
+        async function predictCrop(data) {
+            const loading = document.getElementById('loading1');
+            const error = document.getElementById('error1');
+            const result = document.getElementById('cropResult');
+            
+            loading.classList.add('active');
+            error.classList.remove('active');
+            result.innerHTML = '';
+
+            try {
+                const response = await fetch('/predict_crop', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const resData = await response.json();
+                loading.classList.remove('active');
+
+                if (resData.success) {
+                    formData.crop = resData.crop;
+                    result.innerHTML = `
+                        <div class="result-card">
+                            <h3>✅ Recommended Crop</h3>
+                            <div class="result-value">${resData.crop}</div>
+                            <div class="result-source">Source: ${resData.source}</div>
+                        </div>
+                    `;
+                    
+                    setTimeout(() => {
+                        currentStep = 2;
+                        populateFertilizerForm();
+                        updateSteps();
+                    }, 1000);
+                } else {
+                    throw new Error(resData.detail || resData.error);
+                }
+            } catch (err) {
+                loading.classList.remove('active');
+                error.textContent = `Error: ${err.message}`;
+                error.classList.add('active');
+            }
+        }
+
+        function populateFertilizerForm() {
+            document.getElementById('selectedCrop').value = formData.crop;
+            document.getElementById('n2').value = formData.N;
+            document.getElementById('p2').value = formData.P;
+            document.getElementById('k2').value = formData.K;
+            document.getElementById('temp2').value = formData.temperature;
+            document.getElementById('humidity2').value = formData.humidity;
+        }
+
+        // Step 2: Fertilizer Recommendation
+        document.getElementById('fertilizerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const data = {
+                crop: formData.crop,
+                N: formData.N,
+                P: formData.P,
+                K: formData.K,
+                temperature: formData.temperature,
+                humidity: formData.humidity
+            };
+
+            await recommendFertilizer(data);
+        });
+
+        async function recommendFertilizer(data) {
+            const loading = document.getElementById('loading2');
+            const error = document.getElementById('error2');
+            const result = document.getElementById('fertilizerResult');
+            
+            loading.classList.add('active');
+            error.classList.remove('active');
+            result.innerHTML = '';
+
+            try {
+                const response = await fetch('/recommend_fertilizer', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const resData = await response.json();
+                loading.classList.remove('active');
+
+                if (resData.success) {
+                    formData.fertilizer = resData.fertilizer;
+                    result.innerHTML = `
+                        <div class="result-card">
+                            <h3>✅ Recommended Fertilizer</h3>
+                            <div class="result-value">${resData.fertilizer}</div>
+                            <div class="result-source">Source: ${resData.source}</div>
+                        </div>
+                    `;
+                    
+                    setTimeout(() => {
+                        currentStep = 3;
+                        populateYieldForm();
+                        updateSteps();
+                    }, 1000);
+                } else {
+                    throw new Error(resData.detail || resData.error);
+                }
+            } catch (err) {
+                loading.classList.remove('active');
+                error.textContent = `Error: ${err.message}`;
+                error.classList.add('active');
+            }
+        }
+
+        function populateYieldForm() {
+            document.getElementById('selectedCrop3').value = formData.crop;
+            document.getElementById('temp3').value = formData.temperature;
+            document.getElementById('humidity3').value = formData.humidity;
+            document.getElementById('rainfall3').value = formData.rainfall;
+            document.getElementById('ph3').value = formData.ph;
+            document.getElementById('n3').value = formData.N;
+            document.getElementById('p3').value = formData.P;
+            document.getElementById('k3').value = formData.K;
+        }
+
+        // Step 3: Yield Prediction
+        document.getElementById('yieldForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const data = {
+                crop: formData.crop,
+                N: formData.N,
+                P: formData.P,
+                K: formData.K,
+                temperature: formData.temperature,
+                humidity: formData.humidity,
+                ph: formData.ph,
+                rainfall: formData.rainfall,
+                moisture: formData.moisture
+            };
+
+            await predictYield(data);
+        });
+
+        async function predictYield(data) {
+            const loading = document.getElementById('loading3');
+            const error = document.getElementById('error3');
+            const result = document.getElementById('yieldResult');
+            
+            loading.classList.add('active');
+            error.classList.remove('active');
+            result.innerHTML = '';
+
+            try {
+                const response = await fetch('/predict_yield', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const resData = await response.json();
+                loading.classList.remove('active');
+
+                if (resData.success) {
+                    result.innerHTML = `
+                        <div class="result-card">
+                            <h3>✅ Yield Prediction</h3>
+                            <div class="result-value">${resData.yield} ${resData.unit}</div>
+                            <p style="margin-top: 10px;"><strong>Crop:</strong> ${resData.crop}</p>
+                            <div class="result-source">Source: ${resData.source}</div>
+                        </div>
+                    `;
+                } else {
+                    throw new Error(resData.detail || resData.error);
+                }
+            } catch (err) {
+                loading.classList.remove('active');
+                error.textContent = `Error: ${err.message}`;
+                error.classList.add('active');
+            }
+        }
+
+        // Initialize
+        updateSteps();
+    </script>
+</body>
+</html>
